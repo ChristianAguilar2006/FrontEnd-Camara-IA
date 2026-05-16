@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0a1628">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>CamIA — Asistente de movilidad</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+
+    <section id="screen-welcome" class="screen screen--active" aria-label="Pantalla de bienvenida">
+      <header class="header">
+        <div class="logo" aria-hidden="true">
+          <span class="logo__icon">👁</span>
+          <h1 class="logo__title">CamIA</h1>
+        </div>
+        <p class="header__subtitle">Asistente visual de movilidad</p>
+      </header>
+
+      <main class="welcome-main">
+        <div class="feature-list">
+          <article class="feature-card">
+            <span class="feature-card__icon" aria-hidden="true">📷</span>
+            <h2>Detección en vivo</h2>
+            <p>Identifica personas, vehículos, muebles y obstáculos en tu camino.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-card__icon" aria-hidden="true">🔊</span>
+            <h2>Alertas por voz</h2>
+            <p>Te avisa por audio y vibración dónde está el peligro.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-card__icon" aria-hidden="true">📍</span>
+            <h2>Zonas de riesgo</h2>
+            <p>Indica si el obstáculo está a la izquierda, centro o derecha.</p>
+          </article>
+        </div>
+
+        <button type="button" id="btn-start" class="btn btn--primary btn--xl" aria-describedby="permiso-info">
+          Iniciar cámara
+        </button>
+        <p id="permiso-info" class="hint">Necesitas permitir acceso a la cámara del móvil.</p>
+      </main>
+
+      <footer class="footer">
+        <p>Prototipo accesible · Solo móvil</p>
+      </footer>
+    </section>
+
+    <section id="screen-camera" class="screen" aria-label="Detección de obstáculos" hidden>
+      <div class="camera-wrap">
+        <video id="video" class="camera-video" playsinline muted autoplay aria-hidden="true"></video>
+        <canvas id="overlay" class="camera-overlay" aria-hidden="true"></canvas>
+
+        <div class="zones" aria-hidden="true">
+          <div id="zone-left" class="zone zone--left"></div>
+          <div id="zone-center" class="zone zone--center"></div>
+          <div id="zone-right" class="zone zone--right"></div>
+        </div>
+
+        <header class="hud hud--top">
+          <button type="button" id="btn-back" class="btn btn--icon" aria-label="Volver al inicio">←</button>
+          <div class="hud__status">
+            <span id="status-dot" class="status-dot status-dot--loading" aria-hidden="true"></span>
+            <span id="status-text" class="status-text">Cargando IA…</span>
+          </div>
+          <button type="button" id="btn-settings" class="btn btn--icon" aria-label="Ajustes">⚙</button>
+        </header>
+
+        <div id="distance-banner" class="distance-banner distance-banner--safe" role="status" aria-live="assertive" aria-atomic="true">
+          <span id="distance-label" class="distance-banner__label">Camino despejado</span>
+          <span id="distance-detail" class="distance-banner__detail"></span>
+        </div>
+
+        <aside id="obstacle-panel" class="obstacle-panel" aria-live="polite" aria-label="Obstáculos detectados">
+          <h2 class="obstacle-panel__title">Obstáculos</h2>
+          <ul id="obstacle-list" class="obstacle-list">
+            <li class="obstacle-list__empty">Escaneando entorno…</li>
+          </ul>
+        </aside>
+
+        <footer class="hud hud--bottom">
+          <button type="button" id="btn-voice" class="btn btn--round btn--voice btn--active" aria-label="Activar avisos por voz" aria-pressed="true">
+            <span aria-hidden="true">🔊</span>
+          </button>
+          <button type="button" id="btn-scan" class="btn btn--round btn--scan btn--active" aria-label="Detección activa" aria-pressed="true">
+            <span class="scan-ring" aria-hidden="true"></span>
+            <span aria-hidden="true">◎</span>
+          </button>
+          <button type="button" id="btn-vibrate" class="btn btn--round btn--vibrate btn--active" aria-label="Activar vibración" aria-pressed="true">
+            <span aria-hidden="true">📳</span>
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <aside id="panel-settings" class="panel-settings" aria-label="Ajustes" hidden>
+      <header class="panel-settings__header">
+        <h2>Ajustes</h2>
+        <button type="button" id="btn-close-settings" class="btn btn--icon" aria-label="Cerrar ajustes">✕</button>
+      </header>
+      <div class="panel-settings__body">
+        <label class="setting-row">
+          <span>Sensibilidad detección</span>
+          <input type="range" id="setting-sensitivity" min="1" max="10" value="6">
+        </label>
+        <label class="setting-row">
+          <span>Umbral distancia cercana</span>
+          <input type="range" id="setting-distance" min="20" max="80" value="45">
+        </label>
+        <label class="setting-row setting-row--toggle">
+          <span>Avisos por voz</span>
+          <input type="checkbox" id="setting-voice" checked>
+        </label>
+        <label class="setting-row setting-row--toggle">
+          <span>Vibración</span>
+          <input type="checkbox" id="setting-vibrate" checked>
+        </label>
+        <label class="setting-row setting-row--toggle">
+          <span>Mostrar cajas de detección</span>
+          <input type="checkbox" id="setting-boxes" checked>
+        </label>
+        <label class="setting-row setting-row--toggle">
+          <span>Modo alto contraste</span>
+          <input type="checkbox" id="setting-contrast">
+        </label>
+      </div>
+    </aside>
+    <div id="settings-backdrop" class="backdrop" hidden></div>
+
+    <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
